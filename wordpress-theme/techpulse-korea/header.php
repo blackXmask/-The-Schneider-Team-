@@ -6,8 +6,7 @@
   <meta name="theme-color" content="#f2ede2">
   <script>
     const storedTheme = localStorage.getItem('dwell-theme');
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.dataset.theme = storedTheme === 'dark' || (storedTheme !== 'light' && systemPrefersDark) ? 'dark' : 'light';
+    document.documentElement.dataset.theme = storedTheme === 'dark' ? 'dark' : 'light';
   </script>
   <?php wp_head(); ?>
 </head>

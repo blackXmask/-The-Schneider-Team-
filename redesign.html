@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2ede2">
+  <script>
+    const storedTheme=localStorage.getItem("dwell-theme");
+    const systemPrefersDark=window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme=storedTheme==="dark"||(storedTheme!=="light"&&systemPrefersDark)?"dark":"light";
+  </script>
+  <meta name="description" content="Dwell Washington / 내집장만 — The Schneider Team serves Washington D.C., Virginia, and Maryland.">
+  <title>내집장만 · Dwell Washington | The Schneider Team</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Serif+KR:wght@500;600;700;800;900&family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=Noto+Serif+SC:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="wordpress-theme/techpulse-korea/assets/css/site-pages.css?v=1.2.4">
+  <style>
+    :root{
+      --paper:#f2ede2;--ink:#18302d;--red:#b64d3d;--green:#58736a;
+      --white:#fffdf8;--muted:#737972;--line:#d7d3c6;
+      --surface:#e8e4d9;--surface-strong:#e5e2d7;--surface-muted:#f4f2ee;
+      --serif:"Noto Serif KR","Noto Serif SC","AppleMyungjo","Batang",serif;
+      --sans:"Noto Sans KR","Noto Sans SC","Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+      color-scheme:light;
+    }
+    :root[data-theme="dark"]{
+      --paper:#000;--ink:#f5f5f5;--red:#e18a76;--green:#bdbdbd;
+      --white:#0a0a0a;--muted:#a6a6a6;--line:#292929;
+      --surface:#0a0a0a;--surface-strong:#111;--surface-muted:#181818;
+      color-scheme:dark;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans)}
+    a{color:inherit;text-decoration:none}
+    button,input,textarea,select{font:inherit}
+    button{cursor:pointer}
+    .wrap{width:min(1180px,calc(100% - 48px));margin:auto}
+    .topline{height:34px;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}
+    .topline .wrap{height:100%;display:flex;justify-content:space-between;align-items:center}
+    .toplinks{display:flex;gap:18px}
+    .masthead{border-bottom:1px solid var(--ink);padding:20px 0 16px}
+    .mastrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+    .mastnote{font-size:11px;line-height:1.7;color:var(--muted)}
+    .mastnote strong{display:block;color:var(--ink);font-size:12px}
+    .brand{text-align:center}
+    .brand-mark{display:block;margin:0 auto 6px;color:var(--green);font-size:9px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+    .brand h1{font:900 44px/.95 var(--serif);letter-spacing:-2px;margin:0}
+    .brand p{font-size:9px;letter-spacing:4px;margin:8px 0 0;color:var(--muted)}
+    .mast-actions{justify-self:end;display:flex;align-items:center;gap:8px}
+    .theme-toggle{width:38px;height:38px;display:inline-grid;place-items:center;border:1px solid var(--ink);background:var(--white);color:var(--ink);transition:background .22s ease,color .22s ease,transform .22s ease}
+    .theme-toggle:hover{transform:rotate(-8deg)}
+    .theme-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .theme-toggle .icon-sun{display:none}
+    :root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+    :root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+    .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ink);background:transparent;padding:10px 15px;font-size:11px;font-weight:700;transition:.2s}
+    .btn:hover{background:var(--ink);color:white}
+    .btn.primary{background:var(--ink);color:white}
+    .btn.red{background:var(--red);border-color:var(--red);color:white}
+    .nav{border-bottom:1px solid var(--line)}
+    .navrow{min-height:46px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:14px 28px;padding:8px 0}
+    .navrow a{font-size:12px;font-weight:700}
+    .navrow a:hover{color:var(--red)}
+    .mobile-toggle{display:none}
+    .ticker{height:38px;border-bottom:1px solid var(--line);display:flex;align-items:center;overflow:hidden}
+    .ticker .wrap{display:flex;align-items:center;gap:12px;font-size:11px;white-space:nowrap}
+    .ticker-label{background:var(--red);color:white;padding:5px 9px;font-size:9px;letter-spacing:1px}
+    .ticker-dot{color:var(--red)}
+    .hero{padding:28px 0 40px}
+    .eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--red);font-weight:700}
+    .hero-grid{display:grid;grid-template-columns:1.38fr .62fr;gap:24px;margin-top:14px}
+    .lead{position:relative;min-height:430px;overflow:hidden;display:flex;align-items:end;background:#879c91}
+    .lead-bg{position:absolute;inset:0;background:
+      linear-gradient(180deg,transparent 20%,rgba(0,0,0,.9)),
+      url("wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2026/11/How-Trees-Can-Affect-A-Property-The-Benefits-Risks-And-Costs-Buyers-Often-Miss.jpg") center/cover}
+    .lead-copy{position:relative;color:white;padding:30px 34px;max-width:660px}
+    .lead-copy .eyebrow{color:#f1b5a4}
+    .lead-copy h2{font:900 50px/1.12 var(--serif);letter-spacing:-1px;margin:12px 0}
+    .lead-copy p{font-size:13px;line-height:1.75;color:#edf2ed;max-width:540px}
+    .lead-meta{display:flex;align-items:center;gap:10px;font-size:10px;margin:16px 0}
+    .avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f1cda8;color:#5d4638;font-weight:800}
+    .lead-copy .btn{color:white;border-color:#ffffff99}
+    .side{display:flex;flex-direction:column}
+    .section-label{height:28px;display:flex;align-items:center;gap:10px;font-size:10px;font-weight:700;letter-spacing:1px}
+    .section-label:after{content:"";height:1px;background:var(--line);flex:1}
+    .side-story{flex:1;border-bottom:1px solid var(--line);padding:12px 0}
+    .side-story:last-child{border:0}
+    .side-story .tag{color:var(--red);font-size:9px;font-weight:700}
+    .side-story h3{font:700 20px/1.3 var(--serif);margin:7px 0}
+    .side-story p{font-size:11px;line-height:1.55;color:var(--muted);margin:0}
+    .meta{font-size:8px;color:var(--muted);margin-top:8px}
+    .section{padding:34px 0 42px;border-top:1px solid var(--line)}
+    .heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:20px}
+    .heading h2{font:800 31px/1 var(--serif);margin:7px 0 0}
+    .heading p{font-size:11px;color:var(--muted)}
+    .issue-shell{background:var(--surface-strong);padding:24px 24px 18px;overflow:hidden}
+    .issue-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .issue-top p{font-size:11px;color:var(--muted);margin:0}
+    .issue-controls{display:flex;gap:7px}
+    .issue-status{min-width:82px;text-align:right;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .issue-progress{height:2px;margin:-12px 0 18px;background:var(--line);overflow:hidden}
+    .issue-progress span{display:block;width:0;height:100%;background:var(--red);transform-origin:left}
+    .issue-progress span.running{animation:issue-progress 5.2s linear}
+    @keyframes issue-progress{from{width:0}to{width:100%}}
+    .arrow,.auto-toggle{height:34px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+    .arrow{width:34px;font-size:18px}.auto-toggle{padding:0 10px;font-size:9px}
+    .arrow:hover,.auto-toggle:hover{background:var(--ink);color:white}
+    .issues{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+    .issue{min-width:0;transition:.25s}
+    .issue:hover{transform:translateY(-5px)}
+    .cover{aspect-ratio:350/380;position:relative;overflow:hidden;box-shadow:2px 7px 16px #1b302e28;color:white;padding:12px}
+    .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .cover{background:var(--white)}
+    .issue-title{font:700 15px/1.3 var(--serif);margin:10px 0 3px}
+    .issue-date{font-size:9px;color:var(--muted)}
+    .issue-link{display:inline-block;margin-top:7px;color:var(--red);font-size:10px;font-weight:700}
+    .dots{display:flex;justify-content:center;gap:6px;margin-top:16px;height:10px;overflow:hidden}
+    .dots button{width:5px;height:5px;border:0;border-radius:50%;padding:0;background:var(--muted)}
+    .dots button.on{width:18px;border-radius:4px;background:var(--red)}
+    .columns-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+    .column-card{background:var(--white);border:1px solid var(--line);padding:20px;min-height:180px}
+    .column-card .tag{font-size:9px;color:var(--red);font-weight:700}
+    .column-card h3{font:700 21px/1.2 var(--serif);margin:9px 0}
+    .column-card p{font-size:11px;line-height:1.7;color:var(--muted)}
+    .latest-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:38px}
+    .filters{display:flex;gap:7px;margin-bottom:14px}
+    .filter{border:1px solid var(--line);background:transparent;padding:8px 11px;font-size:10px;color:var(--muted)}
+    .filter.active,.filter:hover{background:var(--ink);color:white;border-color:var(--ink)}
+    .articles{display:grid;grid-template-columns:repeat(2,1fr);gap:0 20px}
+    .article{padding:15px 0;border-top:1px solid var(--line)}
+    .article>a{display:block}
+    .thumb{height:82px;object-fit:cover;width:100%;background:#ccd3c9}
+    .article .tag{font-size:8px;color:var(--red);font-weight:700}
+    .article h3{font:700 15px/1.3 var(--serif);margin:5px 0}
+    .article p{font-size:10px;line-height:1.5;color:var(--muted);margin:0}
+    .sidebar-card{background:var(--surface-strong);padding:20px}
+    .sidebar-card h3{font:800 22px/1.25 var(--serif);margin:8px 0}
+    .sidebar-card p{font-size:11px;line-height:1.7;color:var(--muted)}
+    .newsletter{background:var(--ink);color:white;margin-top:15px;padding:20px}
+    .newsletter h3{font:800 22px/1.2 var(--serif);margin:8px 0}
+    .newsletter p{font-size:11px;color:#cad5cf}
+    .field{width:100%;padding:10px;border:1px solid var(--line);margin:7px 0;background:var(--white);color:var(--ink)}
+    .newsletter .field{background:#ffffff10;border-color:#ffffff35;color:white}
+    .newsletter .btn{width:100%}
+    .register{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;background:var(--surface-strong);padding:24px 28px}
+    .register h2{font:800 25px var(--serif);margin:6px 0}
+    .register p{font-size:11px;color:var(--muted)}
+    .register-actions{display:flex;gap:8px}
+    .service-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .service-card{background:var(--white);border:1px solid var(--line);padding:24px}
+    .service-card h3{font:800 24px/1.25 var(--serif);margin:8px 0 10px}
+    .service-card>p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 16px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .form-grid .full{grid-column:1/-1}
+    .form-label{display:block;font-size:10px;font-weight:700;margin:4px 0 5px}
+    .service-card input,.service-card select{width:100%;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:11px;font-size:12px}
+    .service-card input[type="file"]{padding:8px;background:var(--paper)}
+    .service-card .btn{width:100%;margin-top:12px}
+    .form-status{min-height:16px;font-size:10px;line-height:1.5;color:var(--red);margin:9px 0 0}
+    .footer{background:#18302d;color:#e2e9e4;padding:30px 0}
+    .footer-grid{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center}
+    .footer-brand{font:900 24px var(--serif)}
+    .footer p{font-size:9px;line-height:1.7;color:#abb9b2}
+    .footer-links{justify-self:end;display:flex;gap:16px;font-size:9px}
+    .copyright{border-top:1px solid #ffffff22;margin-top:16px;padding-top:12px;font-size:8px;color:#91a49c}
+    .reader-overlay{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:#102321dc;padding:20px}
+    .reader-overlay.open{display:flex}
+    .reader{width:min(820px,100%);background:var(--paper);box-shadow:0 20px 80px #07141399}
+    .reader-head{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-size:10px}
+    .reader-close{border:0;background:transparent;font-size:20px}
+    .reader-body{display:grid;grid-template-columns:.85fr 1.15fr;min-height:410px}
+    .reader-cover{margin:24px;position:relative;overflow:hidden;aspect-ratio:350/380}
+    .reader-cover img{width:100%;height:100%;object-fit:contain}
+    .reader-copy{padding:42px 34px 30px 12px}
+    .reader-copy h2{font:800 34px/1.15 var(--serif);margin:12px 0}
+    .reader-copy p{font-size:12px;line-height:1.9;color:var(--muted)}
+    .reader-actions{display:flex;gap:8px;margin-top:18px}
+    .issue-shell:focus-visible{outline:3px solid var(--red);outline-offset:5px}
+    .area-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .area-card{background:var(--white);border:1px solid var(--line);padding:17px}
+    .area-card strong{display:block;font:800 17px/1.25 var(--serif);margin-bottom:8px}
+    .area-card span{display:block;font-size:10px;color:var(--muted);line-height:1.6}
+    .area-card:hover{border-color:var(--red);transform:translateY(-3px)}
+    .team-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+    .team-card{background:var(--white);border:1px solid var(--line);padding:16px;text-align:center}
+    .team-card img{width:120px;height:120px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 12px;border:4px solid var(--paper)}
+    .team-card strong{display:block;font:800 16px/1.25 var(--serif)}
+    .team-card span{display:block;margin-top:6px;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .team-card{transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+    .team-card:hover{transform:translateY(-4px);border-color:var(--red);box-shadow:0 12px 24px rgba(24,48,45,.10)}
+    .office-map{margin-top:24px;border:1px solid var(--line);overflow:hidden;background:var(--white)}
+    .office-map-canvas{position:relative;width:100%;height:380px;background:var(--surface)}
+    .map-status{position:absolute;z-index:1000;top:12px;left:50%;transform:translateX(-50%);margin:0;padding:10px 14px;background:var(--white);color:var(--ink);box-shadow:0 2px 8px #18302d33;font-size:12px}
+    .map-caption{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 18px;background:var(--white)}
+    .map-caption strong{display:block;font:800 16px/1.3 var(--serif)}
+    .map-caption span{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+    .map-caption .btn{white-space:nowrap}
+    .info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .info-card{background:var(--white);border:1px solid var(--line);overflow:hidden}
+    .info-card img{display:block;width:100%;height:170px;object-fit:cover}
+    .info-card-body{padding:18px}
+    .info-card h3{font:800 19px/1.35 var(--serif);margin:8px 0}
+    .info-card p{font-size:11px;line-height:1.65;color:var(--muted)}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+    .stat-card{background:var(--ink);color:white;text-align:center;padding:22px 14px}
+    .stat-card strong{display:block;font:900 28px/1 var(--serif)}
+    .stat-card span{display:block;margin-top:8px;font-size:10px;color:#cad5cf}
+    .tool-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .tool-card{border:1px solid var(--line);background:var(--white);padding:18px;min-height:155px}
+    .tool-card h3{font:800 18px/1.25 var(--serif);margin:8px 0}
+    .tool-card p{font-size:11px;line-height:1.6;color:var(--muted)}
+    .listing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .listing-card{background:var(--white);border:1px solid var(--line);overflow:hidden}
+    .listing-card img{width:100%;height:180px;object-fit:cover;display:block}
+    .listing-card div{padding:14px}
+    .listing-card strong{display:block;font:800 17px/1.2 var(--serif)}
+    .listing-card span{display:block;font-size:10px;color:var(--muted);line-height:1.55;margin-top:5px}
+    .property-types{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .property-type{border:1px solid var(--line);background:var(--white);padding:20px}
+    .property-type h3{font:800 21px/1.25 var(--serif);margin:8px 0}
+    @media(max-width:850px){
+      .wrap{width:min(1180px,calc(100% - 34px))}
+      .hero-grid{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+      .area-grid{grid-template-columns:repeat(2,1fr)}
+      .info-grid,.listing-grid{grid-template-columns:repeat(2,1fr)}
+      .stats-grid,.tool-grid,.property-types{grid-template-columns:repeat(2,1fr)}
+      .team-grid{grid-template-columns:repeat(3,1fr)}
+      .side .section-label{grid-column:1/-1}.side-story{border-bottom:0}
+      .issues{grid-template-columns:repeat(3,1fr)}.issue:nth-child(n+4){display:none}
+      .latest-grid{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:14px}.newsletter{margin-top:0}
+    }
+    /* Bring the publication cover rail forward, like a traditional newspaper front page. */
+    main{display:flex;flex-direction:column}
+    #past{order:0;padding-top:24px;border-top:0;border-bottom:1px solid var(--ink)}
+    .hero{order:1}
+    #columns{order:2}
+    #areas{order:3}
+    #team{order:4}
+    #seminars{order:5}
+    #home-info{order:6}
+    #home-care{order:7}
+    #property-tools{order:8}
+    #recent-listings{order:9}
+    #subscribe{order:10}
+    #services{order:11}
+    #contact{order:12}
+    .masthead{padding:24px 0 16px}
+    .masthead:after{content:"DWELL WASHINGTON · THE SCHNEIDER TEAM · VIRGINIA · MARYLAND · WASHINGTON D.C.";display:block;margin:16px auto 0;padding-top:10px;border-top:1px solid var(--line);max-width:1180px;text-align:center;color:var(--muted);font-size:11px;letter-spacing:.08em}
+    .brand h1{font-size:clamp(54px,7vw,78px);letter-spacing:.08em}
+    .brand p{font-size:11px;letter-spacing:.16em;margin-top:12px}
+    .navrow{gap:clamp(20px,4vw,48px)}
+    .navrow a{font-size:13px}
+    .ticker-label{font-size:10px;font-weight:700}
+    #past .heading{align-items:center;margin-bottom:18px}
+    #past .heading h2{font-size:clamp(30px,3vw,39px)}
+    #past .heading p{font-size:13px}
+    .issue-shell{background:var(--surface);border:1px solid var(--line);padding:26px 26px 20px}
+    .issue-top{margin-bottom:22px}
+    .issue-top p{font-size:12px}
+    .issues{align-items:center;gap:clamp(10px,1.7vw,22px)}
+    .issue:nth-child(1),.issue:nth-child(5){transform:scale(.9);opacity:.84}
+    .issue:nth-child(2),.issue:nth-child(4){transform:scale(.96)}
+    .issue:nth-child(3){transform:translateY(-5px) scale(1.05);z-index:2}
+    .issue:nth-child(3):hover{transform:translateY(-10px) scale(1.07)}
+    .issues.is-moving-next .issue{animation:issue-out-next .24s ease-in forwards}
+    .issues.is-moving-prev .issue{animation:issue-out-prev .24s ease-in forwards}
+    .issues.is-entering-next .issue{animation:issue-in-next .58s cubic-bezier(.22,.75,.22,1) both}
+    .issues.is-entering-prev .issue{animation:issue-in-prev .58s cubic-bezier(.22,.75,.22,1) both}
+    .issues.is-entering-next .issue:nth-child(2),.issues.is-entering-prev .issue:nth-child(2){animation-delay:.045s}
+    .issues.is-entering-next .issue:nth-child(3),.issues.is-entering-prev .issue:nth-child(3){animation-delay:.09s}
+    .issues.is-entering-next .issue:nth-child(4),.issues.is-entering-prev .issue:nth-child(4){animation-delay:.135s}
+    .issues.is-entering-next .issue:nth-child(5),.issues.is-entering-prev .issue:nth-child(5){animation-delay:.18s}
+    @keyframes issue-out-next{to{opacity:0;transform:translateX(-26px) scale(.96)}}
+    @keyframes issue-out-prev{to{opacity:0;transform:translateX(26px) scale(.96)}}
+    @keyframes issue-in-next{
+      from{opacity:0;transform:translateX(38px) scale(.94)}
+      to{opacity:1}
+    }
+    @keyframes issue-in-prev{
+      from{opacity:0;transform:translateX(-38px) scale(.94)}
+      to{opacity:1}
+    }
+    .cover{aspect-ratio:350/380;box-shadow:3px 9px 22px #172a2c30}
+    .cover-mark{font-size:16px;line-height:1.2}
+    .cover-kicker{top:52px;font-size:8px;letter-spacing:.08em}
+    .cover h3{font-size:clamp(17px,1.6vw,22px);line-height:1.35}
+    .cover-num{font-size:9px}
+    .issue-title{font-size:16px;line-height:1.45;margin-top:13px}
+    .issue-date,.issue-link{font-size:11px}
+    .issue-link{margin-top:9px}
+    .arrow,.auto-toggle{height:38px;border-radius:2px}
+    .arrow{width:38px}
+    .dots button{width:7px;height:7px}
+    .dots button.on{width:22px}
+    .lead{min-height:490px}
+    .lead-bg{background-image:linear-gradient(90deg,rgba(13,38,38,.22),rgba(13,38,38,.04)),linear-gradient(180deg,transparent 15%,rgba(13,38,38,.92)),url("wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2026/11/How-Trees-Can-Affect-A-Property-The-Benefits-Risks-And-Costs-Buyers-Often-Miss.jpg")}
+    .lead-copy{padding:clamp(28px,4vw,48px);max-width:740px}
+    .lead-copy h2{font-size:clamp(38px,5vw,62px);line-height:1.18}
+    .lead-copy p{font-size:15px;max-width:580px}
+    .side-story{padding:16px 0}
+    .side-story .tag{font-size:10px}
+    .side-story h3{font-size:21px;line-height:1.4}
+    .side-story p{font-size:13px;line-height:1.7}
+    .meta{font-size:10px}
+    .section{padding:44px 0 50px}
+    .heading{margin-bottom:24px}
+    .heading h2{font-size:clamp(29px,3vw,38px)}
+    .heading p{font-size:13px}
+    .column-card{padding:24px;min-height:195px}
+    .column-card h3{font-size:24px}
+    .column-card p{font-size:13px}
+    .filters{flex-wrap:wrap}
+    .filter{font-size:12px;padding:9px 13px}
+    .article{grid-template-columns:125px 1fr;gap:15px;padding:18px 0}
+    .thumb{height:94px}
+    .article .tag{font-size:9px}
+    .article h3{font-size:17px}
+    .article p{font-size:12px;line-height:1.6}
+    .sidebar-card{padding:24px}
+    .sidebar-card h3,.newsletter h3{font-size:25px}
+    .sidebar-card p,.newsletter p{font-size:13px}
+    .field{font-size:13px;padding:12px}
+    .register{padding:30px}
+    .register h2{font-size:29px}
+    .register p{font-size:13px}
+    .footer{padding:40px 0}
+    .footer-brand{font-size:29px}
+    .footer p{font-size:11px}
+    .footer-links{font-size:11px}
+    .copyright{font-size:10px}
+    @media(max-width:850px){
+      .brand h1{font-size:54px}
+      .masthead:after{max-width:calc(100% - 34px)}
+      .issues{gap:8px}
+      .issue:nth-child(1),.issue:nth-child(5){transform:scale(.94)}
+      .issue:nth-child(2),.issue:nth-child(4){transform:scale(.98)}
+      .issue:nth-child(3){transform:scale(1.02)}
+      .lead{min-height:430px}
+      .article{grid-template-columns:110px 1fr}
+    }
+    @media(max-width:600px){
+      .masthead{padding:18px 0 12px}
+      .masthead:after{margin-top:12px;font-size:9px}
+      .brand h1{font-size:34px;letter-spacing:.04em}
+      .brand p{font-size:7px;letter-spacing:.08em;margin-top:7px}
+      #past{padding-top:22px}
+      #past .heading h2{font-size:27px}
+      #past .heading p{max-width:120px;font-size:11px;text-align:right}
+      .issue-shell{padding:16px 12px}
+      .issue-top{align-items:flex-start;gap:8px}
+      .issue-top p{max-width:160px;font-size:10px;line-height:1.5}
+      .issue-controls{gap:4px}
+      .auto-toggle{font-size:8px;padding:0 6px}
+      .arrow{width:30px;height:34px}
+      .issues{gap:12px}
+      .issue:nth-child(1),.issue:nth-child(2){transform:none;opacity:1}
+      .cover{aspect-ratio:350/380;padding:10px}
+      .cover-mark{font-size:13px;left:10px;top:10px}
+      .cover-kicker{left:10px;top:43px;font-size:7px}
+      .cover h3{font-size:17px}
+      .issue-title{font-size:13px}
+      .issue-date,.issue-link{font-size:9px}
+      .lead{min-height:390px}
+      .lead-copy{padding:22px}
+      .lead-copy h2{font-size:36px}
+      .lead-copy p{font-size:13px}
+      .side-story{padding:13px 0}
+      .side-story h3{font-size:19px}
+      .section{padding:32px 0 38px}
+      .article{grid-template-columns:92px 1fr;gap:12px}
+      .thumb{height:78px}
+      .article h3{font-size:15px}
+      .register{padding:22px}
+      .register h2{font-size:24px}
+      .footer{padding:30px 0}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+    @media(prefers-reduced-motion:reduce){
+      body.scroll-down .masthead,body.scroll-down .nav,body.scroll-up .masthead,body.scroll-up .nav,.scroll-depth{transform:none!important}
+    }
+    @media(max-width:600px){
+      .wrap{width:calc(100% - 30px)}.topline-right a:last-child{display:none}
+      .mastrow{grid-template-columns:1fr auto}.mastnote{display:none}.brand{text-align:left}.brand h1{font-size:32px}.brand p{font-size:7px;letter-spacing:2px}.mast-actions{gap:6px}.mast-actions .btn{padding:8px 10px;font-size:9px}.theme-toggle{width:34px;height:34px}
+      .navrow{display:none;height:auto;flex-direction:column;align-items:stretch;gap:0;padding:5px 0}.navrow.open{display:flex}.navrow a{padding:11px 4px;border-bottom:1px solid var(--line)}.mobile-toggle{display:block;margin-left:auto;border:1px solid var(--line);background:transparent;padding:7px 10px;font-size:10px}.nav .wrap{display:flex}
+      .ticker{height:34px}.ticker .wrap{overflow:hidden}.lead{min-height:390px}.lead-copy{padding:22px}.lead-copy h2{font-size:36px}.side{grid-template-columns:1fr}.side-story{border-bottom:1px solid var(--line)}
+      .heading h2{font-size:26px}.heading p{max-width:130px;text-align:right}.issue-shell{padding:16px 12px}.issues{grid-template-columns:repeat(2,1fr)}.issue:nth-child(n+3){display:none}.cover h3{font-size:18px}
+      .columns-grid{grid-template-columns:1fr}.articles{grid-template-columns:1fr}.article{grid-template-columns:92px 1fr}.sidebar{grid-template-columns:1fr}.register{grid-template-columns:1fr}.register-actions{display:grid;grid-template-columns:1fr 1fr}.footer-grid{grid-template-columns:1fr;gap:10px}.footer-links{justify-self:start}.reader-body{grid-template-columns:1fr}.reader-cover{width:55%;margin:18px auto}.reader-copy{padding:10px 22px 24px}.reader-copy h2{font-size:26px}
+      .service-grid{grid-template-columns:1fr}.service-card{padding:18px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.area-grid{grid-template-columns:1fr}.team-grid{grid-template-columns:repeat(2,1fr)}.info-grid,.listing-grid,.stats-grid,.tool-grid,.property-types{grid-template-columns:1fr}
+    }
+    a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #b64d3d;outline-offset:3px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @keyframes kenburns{0%,100%{transform:scale(1.02) translate3d(0,0,0)}50%{transform:scale(1.09) translate3d(-.8%,-.5%,0)}}
+    @keyframes pulse-live{0%,100%{box-shadow:0 0 0 0 rgba(182,77,61,.35)}50%{box-shadow:0 0 0 7px rgba(182,77,61,0)}}
+    @keyframes cover-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @keyframes ticker-live{0%{transform:translateX(0)}100%{transform:translateX(-18px)}}
+    .lead-bg{animation:kenburns 14s ease-in-out infinite}
+    .ticker-dot{animation:pulse-live 2s ease-out infinite;border-radius:50%}
+    .issue:nth-child(2) .cover,.issue:nth-child(4) .cover{animation:cover-breathe 5s ease-in-out infinite}
+    .issue:nth-child(3) .cover{animation:cover-breathe 4.2s ease-in-out infinite .4s}
+    .ticker .wrap{animation:ticker-live 6s ease-in-out infinite alternate}
+    .reveal{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+    .reveal.reveal-pending{opacity:0;transform:translateY(22px) scale(.985)}
+    .reveal.visible{opacity:1;transform:none}
+    .column-card,.side-story,.article,.sidebar-card,.newsletter,.register{transition:transform .28s ease,box-shadow .28s ease}
+    .column-card:hover,.sidebar-card:hover,.newsletter:hover,.register:hover{transform:translateY(-5px);box-shadow:0 14px 34px rgba(24,48,45,.10)}
+    .article:hover .thumb{transform:scale(1.055)}
+    .thumb{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+    .article{overflow:hidden}
+    .reader-overlay.open{animation:fade-live .22s ease-out}
+    .reader-overlay.open .reader{animation:modal-live .38s cubic-bezier(.2,.8,.2,1)}
+    @keyframes fade-live{from{opacity:0}to{opacity:1}}
+    @keyframes modal-live{from{opacity:.2;transform:scale(.94) translateY(18px)}to{opacity:1;transform:none}}
+    .masthead,.nav,.ticker{transition:transform .38s cubic-bezier(.2,.7,.2,1),box-shadow .38s ease}
+    body.scroll-down .masthead{transform:translateY(-6px)}
+    body.scroll-down .nav{transform:translateY(-3px);box-shadow:0 7px 18px rgba(24,48,45,.08)}
+    body.scroll-up .masthead{transform:translateY(0)}
+    body.scroll-up .nav{transform:translateY(0);box-shadow:none}
+    .scroll-depth{will-change:transform}
+    .section-heading-live{will-change:transform,opacity}
+    @view-transition{navigation:auto}
+    ::view-transition-old(root){animation:page-transition-out .18s ease both}
+    ::view-transition-new(root){animation:page-transition-in .42s cubic-bezier(.2,.7,.2,1) both}
+    @keyframes page-transition-out{to{opacity:0;filter:blur(2px)}}
+    @keyframes page-transition-in{from{opacity:0;filter:blur(2px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:none}}
+    .navrow a[aria-current="page"]{color:var(--red);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+    .info-card,.area-card,.tool-card,.property-type,.service-card,.stat-card{transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s ease,border-color .32s ease}
+    .info-card:hover,.tool-card:hover,.property-type:hover,.service-card:hover{transform:translateY(-5px);box-shadow:0 14px 32px rgba(24,48,45,.11)}
+    .site-page{animation:site-page-enter .5s cubic-bezier(.2,.7,.2,1) both}
+    @media(prefers-reduced-motion:reduce){
+      ::view-transition-old(root),::view-transition-new(root){animation:none}
+      .site-page,.site-page-card,.reveal{animation:none!important;transition:none!important}
+      .scroll-depth{will-change:auto}
+    }
+    :root[data-theme="dark"] .lead{background:#0a0a0a}
+    :root[data-theme="dark"] .thumb{background:#111}
+    :root[data-theme="dark"] .footer{background:#000;color:#f5f5f5}
+    :root[data-theme="dark"] .footer p{color:#b3b3b3}
+    :root[data-theme="dark"] .copyright{border-color:#292929;color:#888}
+    :root[data-theme="dark"] .reader-overlay{background:rgba(0,0,0,.88)}
+    :root[data-theme="dark"] .btn.primary{background:#1b1b1b;border-color:#454545;color:#fff}
+    :root[data-theme="dark"] .btn.red{background:#e18a76;border-color:#e18a76;color:#17110f}
+    :root[data-theme="dark"] .btn:hover,:root[data-theme="dark"] .filter.active,:root[data-theme="dark"] .filter:hover,:root[data-theme="dark"] .arrow:hover,:root[data-theme="dark"] .auto-toggle:hover{background:#262626;color:#fff;border-color:#555}
+    :root[data-theme="dark"] .newsletter,:root[data-theme="dark"] .stat-card{background:#080808;color:#f5f5f5}
+    :root[data-theme="dark"] .newsletter .btn.red{background:#e18a76;color:#17110f}
+    :root[data-theme="dark"] .map-status{background:var(--white);color:var(--ink)}
+    @media(max-width:600px){
+      .brand h1{font-size:34px;letter-spacing:.04em}
+      .brand p{font-size:7px;letter-spacing:.08em}
+      .issue:nth-child(1),.issue:nth-child(2){transform:none;opacity:1}
+      .cover h3{font-size:17px}
+    }
+  </style>
+</head>
+<body>
+  <div class="topline"><div class="wrap"><span>华府安家 · 华盛顿都会区房地产资讯</span><div class="toplinks topline-right"><a href="?page=home#past">最近期刊</a><a href="?page=registration">读者服务</a></div></div></div>
+  <header class="masthead"><div class="wrap mastrow">
+    <div class="mastnote"><strong>华盛顿都会区中文资讯</strong>实用 · 本地 · 专业</div>
+    <a class="brand" href="#top" aria-label="Dwell Washington / 华府安家首页"><span class="brand-mark">The Schneider Team</span><h1>华府安家</h1><p lang="ko">내집장만 · 워싱턴 광역권 부동산 정보</p></a>
+    <div class="mast-actions">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark theme" aria-pressed="false" title="Switch to dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.3 8.3 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
+      <a class="btn primary" href="?page=contact">咨询置业</a>
+    </div>
+  </div></header>
+  <nav class="nav" aria-label="主要导航"><div class="wrap"><button class="mobile-toggle" aria-controls="navrow" aria-expanded="false">☰ 菜单</button><div class="navrow" id="navrow"><a href="?page=home#top">Home</a><a href="?page=home#past">期刊</a><a href="https://techpulsekorea.com/residential/" target="_blank" rel="noopener">Residential</a><a href="https://techpulsekorea.com/buy/" target="_blank" rel="noopener">Buying</a><a href="https://techpulsekorea.com/selling/" target="_blank" rel="noopener">Selling</a><a href="?page=properties">Property Search</a><a href="?page=our-areas">Featured Areas</a><a href="?page=recent-properties">Recent</a><a href="https://techpulsekorea.com/recently-sold/" target="_blank" rel="noopener">Sold</a><a href="?page=our-agents">Agents</a><a href="?page=seminars">Seminars</a><a href="https://techpulsekorea.com/news/" target="_blank" rel="noopener">Blog</a><a href="?page=registration">Register</a><a href="?page=paper-subscription">Paper Subscription</a><a href="?page=contact">Contact</a></div></div></nav>
+  <div class="ticker"><div class="wrap"><span class="ticker-label">最新资讯</span><span class="ticker-dot">•</span><span>华盛顿都会区购房、贷款、社区与生活实用指南</span><span class="ticker-dot">•</span><span>在线期刊与往期封面均可浏览</span></div></div>
+  <main id="top">
+    <section class="hero wrap">
+      <div class="eyebrow">本期导读 / 华府生活</div>
+      <div class="hero-grid">
+        <article class="lead"><div class="lead-bg"></div><div class="lead-copy">
+          <div class="eyebrow">Latest from TechPulse Korea</div><h2>How Trees Can Affect<br>a Property</h2>
+          <p>The benefits, risks, and costs buyers often miss. Read the original article from The Schneider Team.</p>
+          <div class="lead-meta"><span class="avatar">DW</span><span>Published November 30, 2026 · TechPulse Korea</span></div>
+          <a class="btn" href="https://techpulsekorea.com/how-trees-can-affect-a-property-the-benefits-risks-and-costs-buyers-often-miss/" target="_blank" rel="noopener">Read the article →</a>
+        </div></article>
+        <aside class="side">
+          <div class="section-label">RECENT ARTICLES</div>
+          <article class="side-story"><span class="tag">BUYING</span><h3><a href="https://techpulsekorea.com/should-you-make-a-backup-offer-on-a-house-how-backup-offers-actually-work/" target="_blank" rel="noopener">Should You Make A Backup Offer?</a></h3><p>How backup offers actually work when a home is already under contract.</p><div class="meta">TechPulse Korea · Nov 23, 2026</div></article>
+          <article class="side-story"><span class="tag">HOMEOWNERSHIP</span><h3><a href="https://techpulsekorea.com/buying-a-home-with-a-shared-driveway-what-to-know-before-you-commit/" target="_blank" rel="noopener">Buying A Home With A Shared Driveway</a></h3><p>Understand access, use, ownership, and maintenance responsibilities.</p><div class="meta">TechPulse Korea · Nov 16, 2026</div></article>
+          <article class="side-story"><span class="tag">BUYING</span><h3><a href="https://techpulsekorea.com/buying-a-home-with-a-retaining-wall-warning-signs-and-questions-to-ask/" target="_blank" rel="noopener">Buying A Home With A Retaining Wall</a></h3><p>Warning signs and questions to ask before making an offer.</p><div class="meta">TechPulse Korea · Nov 9, 2026</div></article>
+        </aside>
+      </div>
+    </section>
+    <section class="section" id="past"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">数字期刊</div><h2>翻开最新一期</h2></div><p>选择封面即可预览期刊。</p></div>
+      <div class="issue-shell" tabindex="0" aria-label="数字期刊轮播。使用左右方向键切换期刊。">
+        <div class="issue-top"><p><strong>往期与最新期刊</strong> · 封面自动轮播，可暂停或选择</p><div class="issue-controls"><button class="auto-toggle" id="autoplay" aria-pressed="true">Ⅱ 暂停</button><button class="arrow" id="prev" aria-label="上一期刊">‹</button><button class="arrow" id="next" aria-label="下一期刊">›</button></div></div>
+        <div class="issue-progress" aria-hidden="true"><span id="issue-progress-bar"></span></div>
+        <div class="issues" id="issues" role="region" aria-roledescription="carousel" aria-label="数字期刊封面"></div>
+        <div class="dots" id="dots" aria-label="选择期刊"></div>
+        <p class="sr-only" id="issue-live" aria-live="polite"></p>
+      </div>
+    </div></section>
+    <section class="section" id="seminars"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">부동산 세미나</div><h2>슈나이더팀 부동산 세미나</h2></div><p>과거 강의와 새집 투어 일정입니다.</p></div>
+      <div class="info-grid">
+        <a class="info-card" href="https://techpulsekorea.com/%ec%a7%91%ec%9e%a5%eb%a7%8c-%eb%b3%b4%ec%a1%b0%ea%b8%88%ea%b3%bc-%ea%b4%80%eb%a6%ac-1%ec%9b%944%ec%9d%bc-5%ec%9d%bc-2023%eb%85%84/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2022/12/top.png" alt="집장만 보조금과 관리 세미나"><div class="info-card-body"><span class="tag">2023 · 시즌 2</span><h3>집장만 보조금과 관리</h3><p>정부 보조금, 지붕 교체, 태양열 전지, 에어컨 교체 정보를 안내합니다.</p></div></a>
+        <a class="info-card" href="https://techpulsekorea.com/%ec%a7%91%ec%9e%a5%eb%a7%8c-%eb%b3%b4%ec%a1%b0%ea%b8%88%ea%b3%bc-%ea%b4%80%eb%a6%ac-1%ec%9b%944%ec%9d%bc-5%ec%9d%bc-2023%eb%85%84-copy/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2023/02/Flyer-seminar2023-1-1-11.png" alt="내집에 관한 상식 세미나"><div class="info-card-body"><span class="tag">2023 · 시즌 3</span><h3>내집에 관한 상식</h3><p>나무 관리, 집 유지, 데크, 사이딩 등 주택 관리 핵심 주제를 다룹니다.</p></div></a>
+        <a class="info-card" href="https://techpulsekorea.com/%ec%a7%91%ec%9e%a5%eb%a7%8c-%eb%b3%b4%ec%a1%b0%ea%b8%88%ea%b3%bc-%ea%b4%80%eb%a6%ac-1%ec%9b%944%ec%9d%bc-5%ec%9d%bc-2023%eb%85%84-copy-copy/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2023/02/Flyer-seminar2023-4-1-111-1.png" alt="새집 Tour 세미나"><div class="info-card-body"><span class="tag">2023 · 시즌 4</span><h3>새집 Tour</h3><p>버지니아와 메릴랜드의 신축 주택을 한자리에서 투어합니다.</p></div></a>
+      </div>
+    </div></section>
+    <section class="section" id="home-info"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">부동산 생생 정보</div><h2>구매와 시장 정보</h2></div><p>실제 라이브 기사로 연결됩니다.</p></div>
+      <div class="info-grid">
+        <a class="info-card" href="https://techpulsekorea.com/pros-and-cons-of-buying-a-home-near-a-school-2/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/11/Pros-and-cons-of-buying-a-home-near-a-school-1.jpg" alt="학교 인근 주택의 장단점"><div class="info-card-body"><h3>Buying near a school: pros and cons</h3><p>주택 외에 주변 환경을 고려하여 현명한 선택을 합니다.</p></div></a>
+        <a class="info-card" href="https://techpulsekorea.com/is-it-always-a-good-idea-to-make-a-20-down-payment-for-a-new-home/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/12/GetMedia-2021-12-28T221458803.jpeg" alt="20퍼센트 계약금"><div class="info-card-body"><h3>Is 20% down always the best idea?</h3><p>구매자의 재정 상황과 자금 계획에 맞는 계약금 전략을 확인합니다.</p></div></a>
+        <a class="info-card" href="https://techpulsekorea.com/do-you-have-problematic-neighbors-here-are-your-options-2/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/11/Do-you-have-problematic-neighbors-Here-are-your-options.jpg" alt="문제 이웃"><div class="info-card-body"><h3>How to handle problematic neighbors</h3><p>이사 후 발생할 수 있는 이웃 문제와 해결 옵션을 안내합니다.</p></div></a>
+      </div>
+    </div></section>
+    <section class="section" id="home-care"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">내집관리</div><h2>내집은 내가 지킨다</h2></div><p>주택 유지보수 실전 정보.</p></div>
+      <div class="info-grid">
+        <a class="info-card" href="https://techpulsekorea.com/how-to-stage-a-bathroom-to-sell/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2022/02/How-To-Stage-A-Bathroom-To-Sell.jpg" alt="화장실 스테이징"><div class="info-card-body"><h3>집 잘팔리게 하는 화장실</h3><p>욕실을 세련되고 깔끔하게 구성해 매매 경쟁력을 높입니다.</p></div></a>
+        <a class="info-card" href="https://techpulsekorea.com/radon-%eb%9d%bc%eb%8f%88-%ea%b0%80%ec%8a%a4%ec%97%90-%eb%8c%80%ed%95%b4-%ec%95%8c%ec%95%84-%eb%b3%b8%eb%8b%a4/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2022/05/34t3y3y.png" alt="라돈 가스"><div class="info-card-body"><h3>Radon 라돈 가스에 대해 알아본다</h3><p>무색 무취 방사성 라돈의 위험과 집 내부 유입 가능성을 설명합니다.</p></div></a>
+        <a class="info-card" href="https://techpulsekorea.com/%ec%a7%80%ed%95%98%ec%8b%a4-%ec%8a%b5%ea%b8%b0-%ec%a0%9c%ea%b1%b0-%ed%8c%81/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2022/09/etht5jh-1.jpeg" alt="지하실 습기"><div class="info-card-body"><h3>지하실 습기 제거 팁</h3><p>차가운 수도관 결로와 습기 제어에 필요한 기본 점검 방법을 안내합니다.</p></div></a>
+      </div>
+    </div></section>
+    <section class="section" id="areas"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">华府都会区</div><h2>服务区域与社区</h2></div><p>查看维吉尼亚、马里兰与华盛顿特区。</p></div>
+      <div class="area-grid">
+        <a class="area-card" href="https://techpulsekorea.com/virginia/" target="_blank" rel="noopener"><strong>Virginia</strong><span>Fairfax · Loudoun · Prince William · Arlington · Stafford · Spotsylvania · Fauquier</span></a>
+        <a class="area-card" href="https://techpulsekorea.com/maryland/" target="_blank" rel="noopener"><strong>Maryland</strong><span>Howard · Montgomery · Anne Arundel · Prince George's · Baltimore · Frederick</span></a>
+        <a class="area-card" href="https://techpulsekorea.com/washington-d-c/" target="_blank" rel="noopener"><strong>Washington D.C.</strong><span>District of Columbia and surrounding metropolitan communities</span></a>
+        <a class="area-card" href="https://techpulsekorea.com/our-areas/" target="_blank" rel="noopener"><strong>Featured Areas</strong><span>McLean · Bethesda · Potomac · Reston · Ashburn · Vienna · Rockville</span></a>
+      </div>
+    </div></section>
+    <section class="section" id="team"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">The Schneider Team</div><h2>本地中文置业团队</h2></div><p><a href="https://techpulsekorea.com/our-agents/" target="_blank" rel="noopener">查看全部成员 →</a></p></div>
+      <div class="team-grid">
+        <a class="team-card" href="https://techpulsekorea.com/k-kyung-ho-soung/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/01/K-New1-240x240.png" alt="“K” Kyung Ho Soung"><strong>“K” Kyung Ho Soung</strong><span>President · CEO · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/juliet-lee-%ec%a5%b4%eb%a6%ac%ec%97%a3%eb%a6%ac/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2023/02/324439556-695564245499879-2140341853232236408-n-240x240.jpg" alt="Juliet Lee"><strong>Juliet Lee · 쥴리엣리</strong><span>Team Leader · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/sam-kang-%ea%b0%95%ec%83%81%ea%b5%ac/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/11/Business-Card-sk-1-240x240.jpg" alt="Sam Kang"><strong>Sam Kang · 강상구</strong><span>Agent · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/sarah-lee-%ec%9d%b4%ec%88%98%ea%b2%bd/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2023/01/sarah-1-240x240.jpg" alt="Sarah Lee"><strong>Sarah Lee · 이수경</strong><span>Agent · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/julie-park-%eb%b0%95%ec%a3%bc%ec%97%b0/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/01/julie2-e1605144585121-240x240.jpg" alt="Julie Park"><strong>Julie Park · 박주연</strong><span>Agent · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/angela-yoon-%ec%97%94%ec%a0%a4%eb%9d%bc-%ec%9c%a4/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/01/Angela-3-240x240.jpg" alt="Angela Yoon"><strong>Angela Yoon · 엔젤라 윤</strong><span>Agent · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/%ec%84%9c%eb%8f%99%ec%a7%84-jin-suh/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/03/JIN-3-1-240x240.jpg" alt="Jin Suh"><strong>서동진 Jin Suh</strong><span>Agent · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/%ec%97%a0%eb%a7%88-%eb%a6%ac-emma-lee/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2021/03/emma-2-240x240.png" alt="Emma Lee"><strong>엠마 리 Emma Lee</strong><span>Agent · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/%ec%bc%80%eb%8b%88%ec%a0%95-kenny-jung/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/mu-plugins/agentfire-shared-library/classes/agentfire/plugin/team-members/image/thumb-default-2x-240x240.png" alt="Kenny Jung"><strong>케니정 Kenny Jung</strong><span>Agent · Realtor</span></a>
+        <a class="team-card" href="https://techpulsekorea.com/aiden-choi-%ec%97%90%ec%9d%b4%eb%93%a0%ec%b5%9c/" target="_blank" rel="noopener"><img src="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/2023/02/A7R07451-111-12-240x240.jpg" alt="Aiden Choi"><strong>Aiden Choi · 에이든최</strong><span>Realtor</span></a>
+      </div>
+      <div class="office-map">
+        <div class="map-caption"><div><strong>Realty One Group Capital</strong><span>7925 Jones Branch Dr #3100 / #4275 · McLean, VA 22102</span></div><a class="btn primary" href="https://www.google.com/maps/search/?api=1&amp;query=7925+Jones+Branch+Dr%2C+McLean%2C+VA+22102" target="_blank" rel="noopener">Open directions ↗</a></div>
+        <div class="office-map-canvas" id="office-map" role="application" aria-label="Interactive map to Realty One Group Capital in McLean, Virginia"><p class="map-status" id="office-map-status" role="status" hidden>Map tiles are unavailable. Use the Open directions link above.</p></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><strong>12</strong><span>Years in business</span></div>
+        <div class="stat-card"><strong>11</strong><span>Agents</span></div>
+        <div class="stat-card"><strong>40M+</strong><span>Million sq. ft. under management</span></div>
+        <div class="stat-card"><strong>$40M+</strong><span>Total asset value</span></div>
+      </div>
+    </div></section>
+    <section class="section" id="property-tools"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">Property services</div><h2>매물 찾기와 주택 서비스</h2></div><p>라이브 도구로 바로 이동합니다.</p></div>
+      <div class="tool-grid">
+        <a class="tool-card" href="https://techpulsekorea.com/properties/" target="_blank" rel="noopener"><div class="eyebrow">Property Search</div><h3>주택 매물 검색</h3><p>조건에 맞는 판매·임대 매물을 검색합니다.</p></a>
+        <a class="tool-card" href="https://techpulsekorea.com/perfect-home-finder/" target="_blank" rel="noopener"><div class="eyebrow">Perfect Home Finder</div><h3>맞춤 매물 찾기</h3><p>예산, 지역, 침실 수와 요구사항을 전문가에게 전달합니다.</p></a>
+        <a class="tool-card" href="https://techpulsekorea.com/whats-my-home-worth/" target="_blank" rel="noopener"><div class="eyebrow">Home Valuation</div><h3>우리집 시세 확인</h3><p>주소와 정보를 제출하면 맞춤 가치를 안내받을 수 있습니다.</p></a>
+        <a class="tool-card" href="https://techpulsekorea.com/mortgage-calculator/" target="_blank" rel="noopener"><div class="eyebrow">Mortgage Calculator</div><h3>모기지 계산기</h3><p>월 납입금, 금리, 계약금과 대출 기간을 계산합니다.</p></a>
+      </div>
+      <div class="property-types" style="margin-top:14px">
+        <a class="property-type" href="https://techpulsekorea.com/residential/" target="_blank" rel="noopener"><div class="eyebrow">Residential</div><h3>주거용 매물</h3><p>단독주택, 타운홈, 콘도 및 아파트를 확인합니다.</p></a>
+        <a class="property-type" href="https://techpulsekorea.com/commercial-for-sale/" target="_blank" rel="noopener"><div class="eyebrow">Commercial</div><h3>상업용 매물</h3><p>상업 건물과 투자용 부동산을 확인합니다.</p></a>
+        <a class="property-type" href="https://techpulsekorea.com/business/" target="_blank" rel="noopener"><div class="eyebrow">Small Business</div><h3>사업체 매물</h3><p>레스토랑, 소매점 및 소규모 사업체 매물을 확인합니다.</p></a>
+      </div>
+    </div></section>
+    <section class="section" id="recent-listings"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">Recent properties</div><h2>최근 등록 매물</h2></div><p><a href="https://techpulsekorea.com/recent-properties/" target="_blank" rel="noopener">모든 매물 보기 →</a></p></div>
+      <div class="sidebar-card"><p>Listing prices and availability change frequently. Open the live listings page for current properties rather than relying on outdated preview data.</p><a class="btn primary" href="https://techpulsekorea.com/recent-properties/" target="_blank" rel="noopener">View current listings →</a></div>
+    </div></section>
+    <section class="section" id="subscribe"><div class="wrap latest-grid">
+      <div><div class="heading"><div><div class="eyebrow">近期报道</div><h2>置业资讯</h2></div></div>
+        <div class="filters" aria-label="资讯筛选"><button class="filter active" data-filter="全部" aria-pressed="true">全部资讯</button><button class="filter" data-filter="购房" aria-pressed="false">购房</button><button class="filter" data-filter="市场" aria-pressed="false">市场</button><button class="filter" data-filter="社区" aria-pressed="false">社区</button></div>
+        <div class="articles" id="articles"></div>
+      </div>
+      <aside><div class="sidebar-card"><div class="eyebrow">读者服务</div><h3>您的置业问题，我们来解答。</h3><p>预约中文置业咨询，获取社区、贷款与购房流程建议。</p><a class="btn" href="#contact">立即咨询 →</a></div>
+      <form class="newsletter" id="newsletter" novalidate><div class="eyebrow">每周资讯</div><h3>好资讯，送到邮箱。</h3><p>每周精选华府购房与生活信息。</p><label class="sr-only" for="newsletter-email">电子邮箱</label><input class="field" id="newsletter-email" type="email" placeholder="请输入电子邮箱" required aria-describedby="newsletter-status"><button class="btn red" type="submit">订阅资讯 →</button><p id="newsletter-status" role="status" aria-live="polite"></p></form></aside>
+    </div></section>
+    <section class="section" id="services"><div class="wrap">
+      <div class="heading"><div><div class="eyebrow">读者与企业服务</div><h2>注册、订阅与资料递交</h2></div><p>前端预览：邮件通知、文件存储与正式订阅尚未启用。</p></div>
+      <div class="service-grid">
+        <article class="service-card">
+          <div class="eyebrow">企业 / 个人注册</div>
+          <h3>注册华府安家读者资料</h3>
+          <p>填写公司与个人信息，并可选择上传相关文件。正式上线后，文件将安全保存并通过管理员通知发送。</p>
+          <form id="company-registration" novalidate>
+            <div class="form-grid">
+              <div><label class="form-label" for="company-name">公司名称（可选）</label><input id="company-name" name="company" type="text" placeholder="公司名称"></div>
+              <div><label class="form-label" for="person-name">姓名</label><input id="person-name" name="person" type="text" placeholder="您的姓名" required></div>
+              <div><label class="form-label" for="registration-email">电子邮箱</label><input id="registration-email" name="email" type="email" placeholder="name@example.com" required></div>
+              <div><label class="form-label" for="registration-phone">联系电话（可选）</label><input id="registration-phone" name="phone" type="tel" placeholder="电话"></div>
+              <div class="full"><label class="form-label" for="registration-file">上传文件（可选）</label><input id="registration-file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"></div>
+            </div>
+            <button class="btn primary" type="submit">提交注册资料 →</button>
+            <p class="form-status" id="registration-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+        <article class="service-card">
+          <div class="eyebrow">数字期刊订阅</div>
+          <h3>订阅纸本 / 数字期刊</h3>
+          <p>登记订阅信息，以便正式上线后接收最新期刊、电子版更新及读者服务通知。</p>
+          <form id="paper-subscription" novalidate>
+            <div class="form-grid">
+              <div><label class="form-label" for="paper-company">公司名称（可选）</label><input id="paper-company" name="company" type="text" placeholder="公司名称"></div>
+              <div><label class="form-label" for="paper-person">个人姓名</label><input id="paper-person" name="person" type="text" placeholder="您的姓名" required></div>
+              <div><label class="form-label" for="paper-email">电子邮箱</label><input id="paper-email" name="email" type="email" placeholder="name@example.com" required></div>
+              <div><label class="form-label" for="paper-format">订阅形式</label><select id="paper-format" name="format"><option>数字期刊</option><option>纸本期刊</option><option>数字 + 纸本</option></select></div>
+            </div>
+            <button class="btn red" type="submit">提交订阅登记 →</button>
+            <p class="form-status" id="subscription-status" role="status" aria-live="polite"></p>
+          </form>
+        </article>
+      </div>
+    </div></section>
+    <section class="section" id="contact"><div class="wrap"><div class="register">
+      <div><div class="eyebrow">咨询联系 · The Schneider Team</div><h2>让专业顾问陪您找到理想之所。</h2><p>Realty One Group Capital · 7925 Jones Branch Dr #4275 / #3100<br>McLean, VA 22102<br>703-928-5990 Direct · 703-241-1500 HQ · k@dwellwashington.com</p></div>
+      <div class="register-actions"><a class="btn primary" href="mailto:k@dwellwashington.com">发送邮件</a><a class="btn" href="tel:7039285990">703-928-5990</a></div>
+    </div>
+    </div></section>
+  </main>
+  <footer class="footer"><div class="wrap"><div class="footer-grid"><div><div class="footer-brand">华府安家</div><p>华盛顿都会区中文房地产资讯报<br>The Schneider Team</p></div><p>Realty One Group Capital<br>7925 Jones Branch Dr #3100 / #4275<br>McLean, VA 22102<br>703-928-5990 Direct · 703-241-1500 HQ<br>k@dwellwashington.com</p><div class="footer-links"><a href="?page=home#past">期刊</a><a href="?page=our-areas">服务区域</a><a href="?page=our-agents">团队</a><a href="?page=contact">联系我们</a></div></div><div class="copyright">© 2026 华府安家 · 华盛顿都会区中文房地产资讯 · Dwell Washington</div></div></footer>
+  <div class="reader-overlay" id="reader" role="dialog" aria-modal="true" aria-labelledby="reader-title"><div class="reader"><div class="reader-head"><strong id="reader-title">期刊封面</strong><button class="reader-close" aria-label="关闭预览">×</button></div><div class="reader-body"><div class="reader-cover"><img id="reader-image" alt=""></div><div class="reader-copy"><div class="eyebrow">数字期刊预览</div><h2 id="reader-heading">华府安家</h2><p>本期聚焦华盛顿都会区购房、社区与生活资讯，帮助读者更清晰地了解市场变化与置业机会。</p><p id="reader-location"><strong>覆盖区域：</strong>华府都会区</p><p><strong>本期内页：</strong>购房指南 · 市场观察 · 社区介绍 · 贷款资讯</p><div class="reader-actions"><button class="btn" id="reader-prev" type="button">← 上一期</button><button class="btn primary" id="reader-next" type="button">下一期 →</button><a class="btn red" id="reader-full" href="#" target="_blank" rel="noopener">打开完整期刊</a></div></div></div></div></div>
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const officeMapStatus=document.querySelector("#office-map-status");
+    if(typeof L==="undefined"){
+      officeMapStatus.hidden=false;
+    }else{
+      const officeCoordinates=[38.9303383,-77.2180870];
+      const officeMap=L.map("office-map",{scrollWheelZoom:false}).setView(officeCoordinates,15);
+      const mapTiles=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{
+        attribution:'Tiles &copy; <a href="https://www.esri.com/">Esri</a> and its data contributors',
+        maxZoom:19
+      }).addTo(officeMap);
+      mapTiles.on("tileerror",()=>{officeMapStatus.hidden=false});
+      L.marker(officeCoordinates).addTo(officeMap).bindPopup("<strong>Realty One Group Capital</strong><br>7925 Jones Branch Dr<br>McLean, VA 22102").openPopup();
+    }
+    if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      let lastScrollY=window.scrollY;
+      let scrollTicking=false;
+      const depthTargets=document.querySelectorAll(".lead-copy,.issue-shell,.columns-grid,.latest-grid");
+      depthTargets.forEach(el=>el.classList.add("scroll-depth"));
+
+      function updateScrollEffects(){
+        const currentScrollY=window.scrollY;
+        document.body.classList.toggle("scroll-down",currentScrollY>lastScrollY&&currentScrollY>80);
+        document.body.classList.toggle("scroll-up",currentScrollY<lastScrollY);
+
+        depthTargets.forEach(el=>{
+          const rect=el.getBoundingClientRect();
+          if(rect.bottom<0||rect.top>window.innerHeight)return;
+          const progress=(window.innerHeight-rect.top)/(window.innerHeight+rect.height);
+          const offset=(progress-.5)*18;
+          el.style.transform=`translate3d(0,${offset.toFixed(2)}px,0)`;
+        });
+
+        lastScrollY=Math.max(currentScrollY,0);
+        scrollTicking=false;
+      }
+
+      window.addEventListener("scroll",()=>{
+        if(scrollTicking)return;
+        scrollTicking=true;
+        window.requestAnimationFrame(updateScrollEffects);
+      },{passive:true});
+      updateScrollEffects();
+    }
+    const revealSelector=".hero-grid,.heading,.column-card,.side-story,.article,.sidebar-card,.newsletter,.register,.team-card,.info-card,.area-card,.tool-card,.property-type,.service-card,.stat-card";
+    const revealObserver=!window.matchMedia("(prefers-reduced-motion: reduce)").matches&&"IntersectionObserver" in window
+      ?new IntersectionObserver(entries=>{
+        entries.forEach(entry=>{
+          if(entry.isIntersecting){
+            entry.target.classList.remove("reveal-pending");
+            entry.target.classList.add("visible");
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },{threshold:.1,rootMargin:"0px 0px -32px"})
+      :null;
+    function revealWithin(root=document){
+      if(!revealObserver)return;
+      const targets=[];
+      if(root.matches?.(revealSelector))targets.push(root);
+      targets.push(...root.querySelectorAll(revealSelector));
+      targets.forEach((el,index)=>{
+        if(el.classList.contains("reveal"))return;
+        el.classList.add("reveal","reveal-pending");
+        el.style.transitionDelay=`${Math.min(index%4,3)*65}ms`;
+        revealObserver.observe(el);
+      });
+    }
+    revealWithin();
+    function liveCover(n){
+      const base="wordpress-theme/techpulse-korea/assets/imported/uploads/sites/2256/";
+      let folder="",name="";
+      if(n>=90){folder="2025/02";name=`${n}-1-AUTOx380.fit.png`}
+      else if(n>=82){folder="2024/07";name=`${n}-1-AUTOx380.fit.png`}
+      else if(n>=79){folder="2023/12";name=`${n}-1-AUTOx380.fit.png`}
+      else if(n>=77){folder="2023/08";name=`${n}-1-s-AUTOx380.fit.png`}
+      else if(n===76){folder="2023/06";name="76-1-AUTOx380.fit.png"}
+      else if(n===75){folder="2023/05";name="75-1-AUTOx380.fit.png"}
+      else if(n===74){folder="2023/04";name="74-1-AUTOx380.fit.png"}
+      else if(n===73){folder="2023/03";name="73-1-1-AUTOx380.fit.png"}
+      else if(n===72){folder="2023/02";name="72-1-AUTOx380.fit.png"}
+      else if(n===71){folder="2023/01";name="71-1-AUTOx380.fit.png"}
+      else if(n===70){folder="2022/12";name="70-1-AUTOx380.fit.png"}
+      else if(n===69){folder="2022/11";name="vol69-AUTOx380.fit.png"}
+      else if(n===68){folder="2022/11";name="vol68-AUTOx380.fit.png"}
+      else if(n===67){folder="2022/10";name="VOL67-AUTOx380.fit.png"}
+      else if(n===66){folder="2022/11";name="vol66-AUTOx380.fit.png"}
+      else if(n>=63){folder="2022/11";name=`vol${n}-AUTOx380.fit.png`}
+      else if(n===62){folder="2022/11";name="62-1-AUTOx380.fit.png"}
+      else if(n>=54){folder="2022/11";name=`vol${n}-AUTOx380.fit.png`}
+      else if(n===53){folder="2022/11";name="vol53-AUTOx380.fit.png"}
+      else if(n===52){folder="2022/11";name="vol52-AUTOx380.fit.png"}
+      else if(n===51){folder="2022/11";name="vol51-AUTOx380.fit.png"}
+      else if(n>=47){folder="2022/02";name=`${51-n}-AUTOx380.fit.jpg`}
+      else if(n>=40){folder="2022/11";name=`vol${n}-AUTOx380.fit.png`}
+      else if(n>=31){folder="2022/11";name=`vol${n}-AUTOx380.fit.png`}
+      else if(n>=21){
+        if(n===21){folder="2022/10";name="vol21-AUTOx380.fit.png"}
+        else{
+          folder="2022/11";
+          name=n===25?"vol25-2-AUTOx380.fit.png":`vol${n}-AUTOx380.fit.png`;
+        }
+      }
+      else if(n>=12){
+        folder="2022/10";
+        const special={20:"vol20",19:"vol19",18:"vol18",17:"vol17",16:"vol16",15:"vol15-1",14:"vol14",13:"vol13",12:"vol12-1"};
+        name=`${special[n]}-AUTOx380.fit.png`;
+      }
+      else if(n===11){folder="2022/10";name="vol11-AUTOx380.fit.png"}
+      else if(n===10){folder="2022/10";name="Vol10-AUTOx380.fit.png"}
+      else if(n===9){folder="2022/10";name="vol9-AUTOx380.fit.png"}
+      else if(n===8){folder="2022/10";name="vol8-AUTOx380.fit.png"}
+      else if(n===7){folder="2022/10";name="vol7-AUTOx380.fit.png"}
+      else if(n===6){folder="2022/10";name="vol6-AUTOx380.fit.png"}
+      else if(n>=2){folder="2022/10";name=n===5?"vol5-AUTOx380.fit.png":n===4?"vol4-AUTOx380.fit.png":n===3?"vol3-AUTOx380.fit.png":n===2?"Vol2-AUTOx380.fit.png":"vol1-AUTOx380.fit.png"}
+      else{folder="2022/10";name="vol1-AUTOx380.fit.png"}
+      return base+folder+"/"+name;
+    }
+    function liveIssueUrl(n){
+      if(n===96)return "https://issuu.com/myhomeproject/docs/vol_96_";
+      if(n===95)return "https://issuu.com/myhomeproject/docs/vol_95_";
+      if(n===73)return "https://issuu.com/myhomeproject/docs/73_f7d6dc803c8c20";
+      if(n===55)return "https://issuu.com/myhomeproject/docs/20220115";
+      if(n===54)return "https://issuu.com/myhomeproject/docs/20220101";
+      if(n===53)return "https://issuu.com/myhomeproject/docs/20211215";
+      if(n===51)return "https://issuu.com/myhomeproject/docs/20211115";
+      if(n===50)return "https://issuu.com/myhomeproject/docs/20211101";
+      if(n===48)return "https://issuu.com/myhomeproject/docs/20211001";
+      if(n===47)return "https://issuu.com/myhomeproject/docs/20210915";
+      if(n===46)return "https://issuu.com/myhomeproject/docs/20210901";
+      if(n===42)return "https://issuu.com/myhomeproject/docs/20210628";
+      if(n===41)return "https://issuu.com/myhomeproject/docs/20210614";
+      if(n===39)return "https://issuu.com/myhomeproject/docs/39_pdf";
+      if(n>=89)return `https://issuu.com/myhomeproject/docs/${n}${n<=89?"?fr=xKAE9_zU1NQ":""}`;
+      if(n>=82)return `https://issuu.com/myhomeproject/docs/${n}?fr=xKAE9_zU1NQ`;
+      if(n>=79)return `https://issuu.com/myhomeproject/docs/${n}?fr=xKAE9_zU1NQ`;
+      if(n>=76)return `https://issuu.com/myhomeproject/docs/${n}?fr=xKAE9_zU1NQ`;
+      return `https://issuu.com/myhomeproject/docs/${n}`;
+    }
+    const issues=Array.from({length:96},(_,i)=>{
+      const n=96-i;
+      const monthNames=["2025年2月","2025年1月","2024年12月","2024年11月","2024年10月","2024年9月","2024年8月","2024年7月"];
+      const archiveDates={82:"2023年12月",81:"2023年11月",80:"2023年10月",79:"2023年9月"};
+      const date=n>=89?monthNames[96-n]:archiveDates[n]||"数字期刊存档";
+      return {vol:`VOL.${n}`,date,title:`华府安家数字期刊`,kicker:"房市 · 社区 · 置业",url:liveIssueUrl(n),location:"Washington D.C. · Virginia · Maryland"};
+    });
+    const coverImages=issues.map((item,index)=>liveCover(96-index));
+    const articles=[
+      {cat:"购房",title:"How Trees Can Affect A Property",desc:"Benefits, risks, and costs buyers often miss.",url:"https://techpulsekorea.com/how-trees-can-affect-a-property-the-benefits-risks-and-costs-buyers-often-miss/"},
+      {cat:"购房",title:"Should You Make A Backup Offer?",desc:"How backup offers actually work.",url:"https://techpulsekorea.com/should-you-make-a-backup-offer-on-a-house-how-backup-offers-actually-work/"},
+      {cat:"社区",title:"Buying A Home With A Shared Driveway",desc:"Know the ownership, use, and maintenance issues.",url:"https://techpulsekorea.com/buying-a-home-with-a-shared-driveway-what-to-know-before-you-commit/"},
+      {cat:"购房",title:"Buying A Home With A Retaining Wall",desc:"Warning signs and questions to ask.",url:"https://techpulsekorea.com/buying-a-home-with-a-retaining-wall-warning-signs-and-questions-to-ask/"},
+      {cat:"市场",title:"What Is A Rent-Back Agreement?",desc:"How sellers can stay after closing.",url:"https://techpulsekorea.com/what-is-a-rent-back-agreement-how-sellers-can-stay-in-their-home-after-closing/"},
+      {cat:"市场",title:"Property Tax Reassessment",desc:"Why your tax bill could change after buying.",url:"https://techpulsekorea.com/property-tax-reassessment-after-buying-a-home-why-your-tax-bill-could-change/"},
+      {cat:"购房",title:"Buying A Home With A Private Well",desc:"Water testing, maintenance, and questions to ask.",url:"https://techpulsekorea.com/buying-a-home-with-a-private-well-water-testing-maintenance-and-questions-to-ask/"},
+      {cat:"购房",title:"What Stays With The House When You Move?",desc:"Fixtures, appliances, and personal property explained.",url:"https://techpulsekorea.com/what-stays-with-the-house-when-you-move-fixtures-appliances-and-personal-property-explained/"},
+      {cat:"社区",title:"Buying A Home With A Septic System",desc:"What to check first before making an offer.",url:"https://techpulsekorea.com/buying-a-home-with-a-septic-system-what-you-should-check-first/"},
+      {cat:"市场",title:"Estimate A Home’s Utility Costs",desc:"How to estimate utilities before you buy.",url:"https://techpulsekorea.com/how-to-estimate-a-homes-utility-costs-before-you-buy/"},
+      {cat:"购房",title:"Unpermitted Renovations",desc:"What home buyers need to know before an offer.",url:"https://techpulsekorea.com/unpermitted-renovations-what-home-buyers-need-to-know-before-making-an-offer/"},
+      {cat:"购房",title:"What Is A Sewer Scope Inspection?",desc:"Is a sewer scope inspection worth getting?",url:"https://techpulsekorea.com/what-is-a-sewer-scope-inspection-and-is-it-worth-getting-one/"}
+    ];
+    const prefersReducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let page=0,auto=!prefersReducedMotion,issueTransition=false,pausedByInteraction=false;
+    let timer=null,touchStartX=0;
+    const issuesNode=document.querySelector("#issues");
+    const progressBar=document.querySelector("#issue-progress-bar");
+    function renderIssues(){
+      issuesNode.innerHTML=Array.from({length:5},(_,i)=>{
+        const n=(page+i)%issues.length,item=issues[n];
+        return `<article class="issue" aria-label="${item.vol}《${item.title}》"><a href="#reader" data-reader="${n}" aria-label="预览${item.vol}《${item.title}》">        <div class="cover"><img src="${coverImages[n]}" alt="${item.vol}期刊封面" loading="lazy"></div><h3 class="issue-title">${item.vol} · 내집장만</h3><div class="issue-date">${item.date}</div><span class="issue-link">Issuu에서 읽기 ↗</span></a></article>`;
+      }).join("");
+      const dotWindowStart=Math.floor(page/12)*12;
+      const dotWindow=Array.from({length:Math.min(12,issues.length-dotWindowStart)},(_,i)=>dotWindowStart+i);
+      document.querySelector("#dots").innerHTML=dotWindow.map(i=>`<button class="${i===page?"on":""}" data-page="${i}" aria-label="显示${issues[i].vol}" aria-pressed="${i===page}"></button>`).join("");
+      document.querySelector("#issue-live").textContent=`第 ${page+1} 期，共 ${issues.length} 期：${issues[page].title}`;
+    }
+    function resetProgress(){
+      progressBar.classList.remove("running");
+      void progressBar.offsetWidth;
+      if(auto&&!pausedByInteraction&&!document.hidden)progressBar.classList.add("running");
+    }
+    function startAutoplay(){
+      if(timer)clearInterval(timer);
+      timer=setInterval(()=>{
+        if(auto&&!pausedByInteraction&&!document.hidden)move(1);
+      },5200);
+      resetProgress();
+    }
+    function move(step,targetIndex=null){
+      if(issueTransition)return;
+      issueTransition=true;
+      const direction=targetIndex===null?(step>0?"next":"prev"):(targetIndex>page?"next":"prev");
+      issuesNode.classList.add(`is-moving-${direction}`);
+      window.setTimeout(()=>{
+        issuesNode.classList.remove(`is-moving-${direction}`);
+        page=targetIndex===null?(page+step+issues.length)%issues.length:targetIndex;
+        renderIssues();
+        void issuesNode.offsetWidth;
+        issuesNode.classList.add(`is-entering-${direction}`);
+        window.setTimeout(()=>{
+          issuesNode.classList.remove(`is-entering-${direction}`);
+          issueTransition=false;
+        },prefersReducedMotion?0:650);
+      },prefersReducedMotion?0:240);
+      resetProgress();
+    }
+    renderIssues();
+    startAutoplay();
+    document.querySelector("#next").onclick=()=>move(1);
+    document.querySelector("#prev").onclick=()=>move(-1);
+    document.querySelector("#dots").onclick=e=>{
+      const b=e.target.closest("[data-page]");
+      if(!b)return;
+      const target=Number(b.dataset.page);
+      if(target!==page)move(0,target);
+    };
+    const autoplay=document.querySelector("#autoplay");
+    autoplay.setAttribute("aria-pressed",String(auto));
+    autoplay.textContent=auto?"Ⅱ 暂停":"▶ 播放";
+    autoplay.onclick=()=>{
+      auto=!auto;
+      autoplay.setAttribute("aria-pressed",String(auto));
+      autoplay.textContent=auto?"Ⅱ 暂停":"▶ 播放";
+      resetProgress();
+    };
+    const issueShell=document.querySelector(".issue-shell");
+    issueShell.addEventListener("keydown",e=>{
+      if(e.key==="ArrowRight"){e.preventDefault();move(1)}
+      if(e.key==="ArrowLeft"){e.preventDefault();move(-1)}
+      if(e.key===" "){e.preventDefault();autoplay.click()}
+    });
+    issuesNode.addEventListener("mouseenter",()=>{pausedByInteraction=true;resetProgress()});
+    issuesNode.addEventListener("mouseleave",()=>{pausedByInteraction=false;resetProgress();startAutoplay()});
+    issuesNode.addEventListener("touchstart",e=>{touchStartX=e.changedTouches[0].clientX},{passive:true});
+    issuesNode.addEventListener("touchend",e=>{
+      const distance=e.changedTouches[0].clientX-touchStartX;
+      if(Math.abs(distance)>45)move(distance<0?1:-1);
+    },{passive:true});
+    const reader=document.querySelector("#reader");
+    let readerTrigger=null,readerIndex=0;
+    function closeReader(){reader.classList.remove("open");document.body.style.overflow="";if(readerTrigger)readerTrigger.focus()}
+    function openReader(n,trigger){
+      readerIndex=(n+issues.length)%issues.length;
+      const item=issues[readerIndex];
+      readerTrigger=trigger||readerTrigger;
+      document.querySelector("#reader-title").textContent=`华府安家 ${item.vol}`;
+      document.querySelector("#reader-heading").textContent=item.title;
+      document.querySelector("#reader-image").src=coverImages[readerIndex];
+      document.querySelector("#reader-image").alt=`${item.title}期刊封面`;
+      document.querySelector("#reader-location").innerHTML=`<strong>覆盖区域：</strong>${item.location}`;
+      document.querySelector("#reader-full").href=item.url;
+      reader.classList.add("open");
+      document.body.style.overflow="hidden";
+      document.querySelector(".reader-close").focus();
+    }
+    issuesNode.onclick=e=>{const a=e.target.closest("[data-reader]");if(a){e.preventDefault();openReader(Number(a.dataset.reader),a)}};
+    document.querySelector(".reader-close").onclick=closeReader;
+    document.querySelector("#reader-prev").onclick=()=>openReader(readerIndex-1);
+    document.querySelector("#reader-next").onclick=()=>openReader(readerIndex+1);
+    reader.onclick=e=>{if(e.target===reader)closeReader()};
+    document.addEventListener("keydown",e=>{
+      if(!reader.classList.contains("open"))return;
+      if(e.key==="Escape")closeReader();
+      if(e.key==="ArrowLeft")openReader(readerIndex-1);
+      if(e.key==="ArrowRight")openReader(readerIndex+1);
+    });
+    function renderArticles(filter="全部"){
+      const list=filter==="全部"?articles:articles.filter(a=>a.cat===filter);
+      document.querySelector("#articles").innerHTML=list.map(a=>{
+        const slug=decodeURIComponent(new URL(a.url).pathname.split("/").filter(Boolean).pop()||"news");
+        return `<article class="article"><a href="?page=${encodeURIComponent(slug)}"><span class="tag">${a.cat}</span><h3>${a.title}</h3><p>${a.desc}</p><div class="meta">TechPulse Korea · Read article preview</div></a></article>`;
+      }).join("");
+      revealWithin(document.querySelector("#articles"));
+    }
+    renderArticles();
+    document.querySelector(".filters").onclick=e=>{const b=e.target.closest("[data-filter]");if(!b)return;document.querySelectorAll(".filter").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false")});b.classList.add("active");b.setAttribute("aria-pressed","true");renderArticles(b.dataset.filter)};
+    document.querySelector(".mobile-toggle").onclick=e=>{const nav=document.querySelector(".navrow");nav.classList.toggle("open");e.currentTarget.setAttribute("aria-expanded",String(nav.classList.contains("open")))};
+    document.querySelector("#newsletter").onsubmit=e=>{
+      e.preventDefault();
+      const input=document.querySelector("#newsletter-email");
+      const status=document.querySelector("#newsletter-status");
+      if(!input.checkValidity()){status.textContent="请输入有效的电子邮箱地址。";input.focus();return}
+      e.currentTarget.reset();
+      status.textContent="感谢关注！这是演示预览，邮件订阅服务尚未启用。";
+    };
+    document.querySelector("#company-registration").onsubmit=e=>{
+      e.preventDefault();
+      const form=e.currentTarget;
+      const status=document.querySelector("#registration-status");
+      if(!form.checkValidity()){status.textContent="请填写姓名和有效的电子邮箱地址。";form.reportValidity();return}
+      status.textContent="注册资料已在演示界面中填写完成。正式上线后需连接表单与邮件系统。";
+      form.reset();
+    };
+    document.querySelector("#paper-subscription").onsubmit=e=>{
+      e.preventDefault();
+      const form=e.currentTarget;
+      const status=document.querySelector("#subscription-status");
+      if(!form.checkValidity()){status.textContent="请填写姓名和有效的电子邮箱地址。";form.reportValidity();return}
+      status.textContent="订阅登记已在演示界面中填写完成。正式上线后需连接表单与邮件系统。";
+      form.reset();
+    };
+  </script>
+  <script>
+    const themeToggle=document.querySelector("[data-theme-toggle]");
+    const themeColor=document.querySelector('meta[name="theme-color"]');
+    function applyTheme(theme,persist=false){
+      document.documentElement.dataset.theme=theme;
+      const isDark=theme==="dark";
+      themeToggle.setAttribute("aria-pressed",String(isDark));
+      const label=isDark?"Switch to light theme":"Switch to dark theme";
+      themeToggle.setAttribute("aria-label",label);
+      themeToggle.title=label;
+      themeColor.content=isDark?"#000000":"#f2ede2";
+      if(persist)localStorage.setItem("dwell-theme",theme);
+    }
+    applyTheme(document.documentElement.dataset.theme||"light");
+    themeToggle.addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true));
+  </script>
+  <script src="wordpress-theme/techpulse-korea/assets/js/page-router.js?v=1.2.4"></script>
+</body>
+</html>

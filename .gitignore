@@ -1,0 +1,16 @@
+# Large source/archive data: the media bundle (369 MB) exceeds GitHub's
+# 100 MB per-file limit, and source-media/ plus the partial site dump are
+# deployment archives, not part of the static design hosted on Vercel.
+data/
+cloned/
+
+# Python and OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Local secrets / Vercel metadata
+.env
+.env.*
+.vercel/
